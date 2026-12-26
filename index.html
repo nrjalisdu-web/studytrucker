@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NR Jalis Study Tracker</title>
+<meta name="description" content="NR Jalis Study Tracker — focus timer, subjects, daily targets, weather and Qur'an reminders. Your data syncs across phone, tablet and laptop.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕯️</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#f5b942;--accent2:#ff8c42;--card:rgba(20,14,8,.72);--text:#fdf6e9;--muted:#d8c9a8;--border:rgba(245,185,66,.35)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;transition:background 1.2s}
+body.bg-candle{background:radial-gradient(ellipse at 50% 85%,#5a3410 0%,#2b1a08 45%,#120a04 100%)}
+body.bg-green{background:linear-gradient(180deg,#0d3b22 0%,#14532d 55%,#052e16 100%);--accent:#4ade80;--accent2:#a3e635;--card:rgba(6,32,18,.72);--muted:#bbf7d0;--border:rgba(74,222,128,.35)}
+body.bg-rain{background:linear-gradient(180deg,#1e3a5f 0%,#274b73 55%,#0f2238 100%);--accent:#7dd3fc;--accent2:#38bdf8;--card:rgba(10,26,44,.74);--muted:#bae6fd;--border:rgba(125,211,252,.35)}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.ember{position:absolute;bottom:-10px;border-radius:50%;background:radial-gradient(circle,#ffd98a,#ff8c42);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.9}100%{transform:translateY(-105vh) translateX(40px);opacity:0}}
+.leaf{position:absolute;top:-30px;border-radius:60% 0 60% 0;background:rgba(74,222,128,.55);animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(340deg)}}
+.drop{position:absolute;top:-60px;width:2px;height:52px;background:linear-gradient(180deg,transparent,rgba(186,230,253,.75));animation:rain linear infinite}
+@keyframes rain{0%{transform:translateY(0)}100%{transform:translateY(115vh)}}
+.flame-wrap{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);z-index:0;pointer-events:none;text-align:center;display:none}
+body.bg-candle .flame-wrap{display:block}
+.flame{width:44px;height:74px;margin:0 auto;background:radial-gradient(ellipse at 50% 78%,#fff7d6 0%,#ffd166 38%,#ff8c42 72%,rgba(255,90,0,0) 100%);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;filter:blur(1px);animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-1.5deg)}30%{transform:scale(1.06,1.12) rotate(1.8deg)}55%{transform:scale(.96,1.04) rotate(-2.4deg)}80%{transform:scale(1.03,1.09) rotate(1deg)}}
+.candle-body{width:34px;height:64px;margin:-4px auto 0;background:linear-gradient(90deg,#e8dcc0,#fff8e7,#d9c9a3);border-radius:5px}
+.glow{position:fixed;left:50%;bottom:-18vh;transform:translateX(-50%);width:90vmin;height:90vmin;border-radius:50%;background:radial-gradient(circle,rgba(255,170,60,.34),transparent 65%);z-index:0;pointer-events:none;display:none}
+body.bg-candle .glow{display:block}
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+#topbar .brand-small{font-weight:800;letter-spacing:.06em;font-size:15px;white-space:nowrap}
+#topbar .brand-small span{color:var(--accent)}
+#bigclock{font-size:clamp(26px,5vw,40px);font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);text-shadow:0 0 18px rgba(245,185,66,.45);white-space:nowrap}
+#topbar .right{display:flex;align-items:center;gap:10px}
+button{font:inherit;cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,.08);color:var(--text);border-radius:999px;padding:7px 14px;transition:.2s}
+button:hover{background:rgba(255,255,255,.18)}
+button.active{background:var(--accent);color:#1a1206;font-weight:700;border-color:var(--accent)}
+button.primary{background:var(--accent);color:#1a1206;font-weight:700;border-color:var(--accent)}
+input,select{font:inherit;color:var(--text);background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:0}
+input::placeholder{color:var(--muted)}
+main{position:relative;z-index:1;max-width:1150px;margin:0 auto;padding:18px 14px 90px}
+.hero{text-align:center;padding:26px 10px 8px}
+.hero .logo{font-size:52px}
+.hero h1{font-size:clamp(34px,7vw,58px);letter-spacing:.04em}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);margin-top:4px}
+#notice{margin:14px auto 0;max-width:820px;text-align:center;padding:10px 14px;border:1px dashed var(--border);border-radius:14px;background:rgba(0,0,0,.35);font-size:14px}
+#notice:empty{display:none}
+.bgbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+#bgcaption{text-align:center;color:var(--muted);font-size:13px;min-height:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;backdrop-filter:blur(8px)}
+.card h2{font-size:17px;margin-bottom:12px;color:var(--accent)}
+.card.wide{grid-column:1/-1}
+#reminder{text-align:center;padding:6px 4px}
+#reminder .rtitle{font-weight:800;font-size:19px;color:var(--accent)}
+#reminder .rquote{font-size:17px;line-height:1.55;margin:8px 0;font-style:italic}
+#reminder .rref{color:var(--muted);font-size:14px}
+.rnav{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;color:var(--muted);font-size:14px}
+#timerDisplay{font-size:clamp(52px,11vw,84px);font-weight:800;text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(245,185,66,.35)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.center{justify-content:center}
+.row>*{flex:0 1 auto}
+.row input[type=text]{flex:1 1 140px}
+.mt{margin-top:12px}
+ul.clean{list-style:none}
+ul.clean li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.09)}
+ul.clean li:last-child{border-bottom:none}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.grow{flex:1;min-width:0}
+.small{font-size:13px;color:var(--muted)}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px;transition:width .5s}
+.del{border:none;background:none;color:var(--muted);font-size:17px;padding:2px 6px}
+.done-title{text-decoration:line-through;opacity:.55}
+.stats{display:flex;gap:12px;flex-wrap:wrap;text-align:center}
+.stats .stat{flex:1 1 100px;background:rgba(0,0,0,.3);border-radius:14px;padding:12px 6px}
+.stats .num{font-size:26px;font-weight:800;color:var(--accent)}
+#authbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:14px}
+#authbar input{width:190px}
+#authmsg{text-align:center;font-size:14px;margin-top:8px;min-height:18px;color:var(--muted)}
+footer{position:relative;z-index:1;text-align:center;color:var(--muted);padding:0 14px 34px;font-size:13px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}#authbar input{width:150px}}
+@media(max-width:460px){#topbar .brand-small{font-size:12px}button{padding:6px 10px}}
+</style>
+</head>
+<body class="bg-candle">
+<div id="fx"></div>
+<div class="glow"></div>
+<div class="flame-wrap"><div class="flame"></div><div class="candle-body"></div></div>
+
+<header id="topbar">
+  <div class="brand-small">🕯️ NR <span>JALIS</span></div>
+  <div id="bigclock">--:--</div>
+  <div class="right"><span id="topTimer" class="small"></span><button id="authBtnTop" type="button">Login</button></div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="logo">🕯️</div>
+    <h1>NR <span>JALIS</span></h1>
+    <p>Study Tracker — focus all day, one small target at a time.</p>
+    <div id="notice"></div>
+    <div id="authbar"></div>
+    <div id="authmsg"></div>
+    <div class="bgbtns" id="bgbtns">
+      <button type="button" data-bg="auto">🌦️ Auto (weather)</button>
+      <button type="button" data-bg="candle">🕯️ Candle</button>
+      <button type="button" data-bg="green">🌿 Green</button>
+      <button type="button" data-bg="rain">🌧️ Rainy Day</button>
+    </div>
+    <div id="bgcaption"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card wide" id="reminder">
+      <div class="rtitle" id="rTitle"></div>
+      <div class="rquote" id="rQuote"></div>
+      <div class="rref" id="rRef"></div>
+      <div class="rnav"><button type="button" id="rPrev">‹ Prev</button><span id="rCount"></span><button type="button" id="rNext">Next ›</button></div>
+    </section>
+
+    <section class="card">
+      <h2>⏱️ Focus / Study Timer</h2>
+      <div id="timerDisplay">25:00</div>
+      <div class="row center mt" id="modeBtns">
+        <button type="button" data-mode="focus">Focus</button>
+        <button type="button" data-mode="study">Study (open)</button>
+        <button type="button" data-mode="break">Break</button>
+      </div>
+      <div class="row center mt" id="presetBtns"></div>
+      <div class="row center mt">
+        <select id="timerSubject" aria-label="Subject for this session"></select>
+      </div>
+      <div class="row center mt">
+        <button type="button" class="primary" id="startPause">▶ Start</button>
+        <button type="button" id="resetTimer">↺ Reset</button>
+        <button type="button" id="finishTimer">✔ Finish &amp; Save</button>
+      </div>
+      <p class="small" style="text-align:center;margin-top:10px">Alarm rings only while this page is open.</p>
+    </section>
+
+    <section class="card">
+      <h2>🌤️ Weather — <span id="wCity">Dhaka</span></h2>
+      <div id="weatherBox" class="small" style="font-size:15px;line-height:1.7">Loading weather…</div>
+      <div class="row mt">
+        <input type="text" id="cityInput" placeholder="Type your city, e.g. Chattogram">
+        <button type="button" id="cityBtn">Search</button>
+        <button type="button" id="gpsBtn">📍 My location</button>
+      </div>
+      <h2 class="mt">📈 Today</h2>
+      <div class="stats">
+        <div class="stat"><div class="num" id="stMinutes">0</div><div class="small">minutes studied</div></div>
+        <div class="stat"><div class="num" id="stSessions">0</div><div class="small">sessions</div></div>
+        <div class="stat"><div class="num" id="stStreak">0</div><div class="small">day streak 🔥</div></div>
+      </div>
+      <div class="row mt">
+        <label class="small" for="goalInput">Daily goal (minutes)</label>
+        <input type="number" id="goalInput" min="10" max="1440" step="10" style="width:90px">
+        <span class="small" id="goalPct"></span>
+      </div>
+      <div class="bar"><div id="goalBar" style="width:0%"></div></div>
+    </section>
+
+    <section class="card">
+      <h2>📚 Subjects &amp; Daily Targets</h2>
+      <ul class="clean" id="subjectList"></ul>
+      <div class="row mt">
+        <input type="text" id="subName" placeholder="Subject name, e.g. English">
+        <input type="number" id="subTarget" placeholder="min/day" min="5" max="1440" style="width:90px">
+        <input type="color" id="subColor" value="#f5b942" style="width:46px;padding:2px" aria-label="Subject colour">
+        <button type="button" class="primary" id="addSubject">+ Add</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎯 Today's Targets</h2>
+      <ul class="clean" id="targetList"></ul>
+      <div class="row mt">
+        <input type="text" id="targetTitle" placeholder="e.g. Finish chapter 3 notes">
+        <button type="button" class="primary" id="addTarget">+ Add</button>
+      </div>
+      <p class="small mt" id="targetSummary"></p>
+    </section>
+  </div>
+</main>
+<footer>NR Jalis Study Tracker 🕯️ — “My Lord, increase me in knowledge.” (Qur'an 20:114)</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const REMINDERS=[
+["Speak Kindly","And speak to people good [words]…","Qur'an 2:83"],
+["Control Anger","Who restrain anger and who pardon the people…","Qur'an 3:134"],
+["Seek Knowledge","And say, 'My Lord, increase me in knowledge.'","Qur'an 20:114"],
+["Be Patient","Indeed, Allah is with the patient.","Qur'an 2:153"],
+["Be Grateful","If you are grateful, I will surely increase you [in favor]…","Qur'an 14:7"],
+["Be Just","O you who have believed, be persistently standing firm in justice…","Qur'an 4:135"],
+["Be Diligent","And that there is not for man except that [good] for which he strives.","Qur'an 53:39"],
+["Trust in Allah","And rely upon the Ever-Living who does not die…","Qur'an 25:58"],
+["Be Humble","And do not walk upon the earth exultantly…","Qur'an 17:37"],
+["Be Kind to Parents","And We have enjoined upon man [care] for his parents.","Qur'an 29:8"]];
+const LS_KEY="nrjalisVercelSupabaseV1";
+let state={subjects:[],targets:[],sessions:[],settings:{bg:"auto",city:"Dhaka",lat:23.8103,lon:90.4125,goal:240}};
+try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);state.subjects=p.subjects||[];state.targets=p.targets||[];state.sessions=p.sessions||[];Object.assign(state.settings,p.settings||{});}}catch(e){}
+function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+const uid=()=> (crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&0x3|0x8)).toString(16);}));
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Supabase ---------- */
+const CFG=window.NRJALIS_CONFIG||{};
+const CONFIGURED=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&!String(CFG.SUPABASE_URL).includes("YOUR_")&&!String(CFG.SUPABASE_ANON_KEY).includes("YOUR_"));
+let sb=null,user=null;
+if(CONFIGURED&&window.supabase){sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);}
+function cloud(){return !!(sb&&user);}
+async function cloudOp(promise,label){try{const{error}=await promise;if(error)throw error;}catch(e){console.warn(label,e);authMsg("Sync problem ("+label+"): "+(e.message||e)+" — your data is still saved on this device.");}}
+function pushSettings(){if(cloud())cloudOp(sb.from("settings").upsert({user_id:user.id,bg_mode:state.settings.bg,city:state.settings.city,lat:state.settings.lat,lon:state.settings.lon,daily_goal_min:state.settings.goal,updated_at:new Date().toISOString()}),"settings");}
+async function loadCloud(){
+  if(!cloud())return;
+  try{
+    const[sub,tar,ses,set]=await Promise.all([
+      sb.from("subjects").select("*").order("created_at"),
+      sb.from("targets").select("*").order("created_at"),
+      sb.from("sessions").select("*").order("started_at",{ascending:false}).limit(1000),
+      sb.from("settings").select("*").maybeSingle()]);
+    for(const r of[sub,tar,ses,set])if(r.error)throw r.error;
+    const cloudEmpty=!sub.data.length&&!tar.data.length&&!ses.data.length;
+    const localHas=state.subjects.length||state.targets.length||state.sessions.length;
+    if(cloudEmpty&&localHas){
+      // first login: upload what was made in demo mode
+      if(state.subjects.length)await sb.from("subjects").insert(state.subjects.map(s=>({id:s.id,user_id:user.id,name:s.name,color:s.color,daily_target_min:s.daily_target_min})));
+      if(state.targets.length)await sb.from("targets").insert(state.targets.map(t=>({id:t.id,user_id:user.id,title:t.title,target_date:t.target_date,done:t.done})));
+      if(state.sessions.length)await sb.from("sessions").insert(state.sessions.map(s=>({id:s.id,user_id:user.id,subject_id:s.subject_id,kind:s.kind,minutes:s.minutes,started_at:s.started_at})));
+      authMsg("Welcome! Your demo-mode data was uploaded to your account. ☁️");
+    }else{
+      state.subjects=sub.data;state.targets=tar.data;state.sessions=ses.data;
+      if(set.data){state.settings.bg=set.data.bg_mode||"auto";state.settings.city=set.data.city||"Dhaka";state.settings.lat=set.data.lat;state.settings.lon=set.data.lon;state.settings.goal=set.data.daily_goal_min||240;}
+      authMsg("Logged in as "+user.email+" — data synced ☁️");
+    }
+    saveLocal();renderAll();applyBg();fetchWeather();
+  }catch(e){console.warn(e);authMsg("Could not load cloud data: "+(e.message||e));}
+}
+
+/* ---------- Auth UI ---------- */
+function authMsg(t){$("authmsg").textContent=t||"";}
+function renderAuth(){
+  const bar=$("authbar");bar.innerHTML="";
+  $("authBtnTop").textContent=user?"Logout":"Login";
+  if(!CONFIGURED){
+    $("notice").innerHTML="🧪 <b>Demo mode</b> — Supabase keys are not filled in <code>config.js</code> yet, so data saves only in this browser. Follow the README to turn on login + sync.";
+    return;
+  }
+  if(user){
+    $("notice").innerHTML="☁️ Logged in as <b>"+esc(user.email)+"</b> — subjects, targets and sessions sync to all your devices.";
+    const b=document.createElement("button");b.type="button";b.textContent="Logout";
+    b.onclick=async()=>{await sb.auth.signOut();};
+    bar.appendChild(b);return;
+  }
+  $("notice").innerHTML="🔐 Login to sync your study data across phone, tablet and laptop. Without login, data stays in this browser only.";
+  const email=document.createElement("input");email.type="email";email.placeholder="Email";email.autocomplete="email";
+  const pass=document.createElement("input");pass.type="password";pass.placeholder="Password (6+ characters)";pass.autocomplete="current-password";
+  const login=document.createElement("button");login.type="button";login.className="primary";login.textContent="Login";
+  const signup=document.createElement("button");signup.type="button";signup.textContent="Sign up";
+  login.onclick=async()=>{authMsg("Logging in…");const{error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});if(error)authMsg("Login failed: "+error.message);};
+  signup.onclick=async()=>{authMsg("Creating account…");const{data,error}=await sb.auth.signUp({email:email.value.trim(),password:pass.value});
+    if(error){authMsg("Sign up failed: "+error.message);return;}
+    if(data.session)authMsg("Account created — welcome! 🎉");
+    else authMsg("Account created. Please check your email and click the confirmation link, then login. 📧");};
+  bar.append(email,pass,login,signup);
+}
+$("authBtnTop").onclick=async()=>{
+  if(user){await sb.auth.signOut();}
+  else{document.querySelector(".hero").scrollIntoView({behavior:"smooth"});const i=$("authbar").querySelector("input");if(i)i.focus();}
+};
+if(sb){
+  sb.auth.getSession().then(({data})=>{user=data.session?data.session.user:null;renderAuth();if(user)loadCloud();});
+  sb.auth.onAuthStateChange((_e,session)=>{const was=user;user=session?session.user:null;renderAuth();if(user&&(!was||was.id!==user.id))loadCloud();if(!user)authMsg("Logged out. Data on this device is still here.");});
+}else{renderAuth();}
+
+/* ---------- Clock ---------- */
+function tickClock(){const d=new Date();let h=d.getHours();const ap=h>=12?"PM":"AM";h=h%12||12;
+  $("bigclock").textContent=h+":"+String(d.getMinutes()).padStart(2,"0")+" "+ap;}
+tickClock();setInterval(tickClock,1000);
+
+/* ---------- Backgrounds + weather ---------- */
+let weatherInfo=null;
+function spawnFx(kind){
+  const fx=$("fx");fx.innerHTML="";
+  const n=kind==="rain"?90:kind==="green"?36:42;
+  for(let i=0;i<n;i++){const el=document.createElement("div");
+    el.className=kind==="rain"?"drop":kind==="green"?"leaf":"ember";
+    el.style.left=(Math.random()*100)+"vw";
+    el.style.animationDuration=(kind==="rain"?(0.7+Math.random()*0.7):(6+Math.random()*9))+"s";
+    el.style.animationDelay=(-Math.random()*10)+"s";
+    if(kind!=="rain"){const s=kind==="green"?(8+Math.random()*10):(3+Math.random()*5);el.style.width=s+"px";el.style.height=s+"px";}
+    fx.appendChild(el);}
+}
+function weatherBg(){
+  if(!weatherInfo)return"candle";
+  const c=weatherInfo.code;
+  if([51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(c))return"rain";
+  if([45,48].includes(c))return"candle";            // fog
+  if(!weatherInfo.isDay)return"candle";              // night
+  return"green";                                     // clear / cloudy day
+}
+function applyBg(){
+  const mode=state.settings.bg;
+  const bg=mode==="auto"?weatherBg():mode;
+  document.body.className="bg-"+bg;spawnFx(bg);
+  document.querySelectorAll("#bgbtns button").forEach(b=>b.classList.toggle("active",b.dataset.bg===mode));
+  const names={candle:"Candle 🕯️",green:"Green 🌿",rain:"Rainy Day 🌧️"};
+  $("bgcaption").textContent=mode==="auto"
+    ?(weatherInfo?("Following the weather: "+weatherInfo.label+" in "+state.settings.city+" → "+names[bg]):"Auto: waiting for weather…")
+    :(names[bg]+" background fixed — tap Auto to follow the weather");
+}
+$("bgbtns").addEventListener("click",e=>{const b=e.target.closest("button[data-bg]");if(!b)return;
+  state.settings.bg=b.dataset.bg;saveLocal();pushSettings();applyBg();});
+const WMO={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",80:"Rain showers",81:"Rain showers",82:"Violent rain showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"};
+async function fetchWeather(){
+  const{lat,lon,city}=state.settings;$("wCity").textContent=city;
+  try{
+    const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=sunrise,sunset&timezone=auto";
+    const r=await fetch(url);const j=await r.json();const c=j.current;
+    weatherInfo={code:c.weather_code,isDay:!!c.is_day,label:WMO[c.weather_code]||"Weather"};
+    const sr=(j.daily.sunrise[0]||"").slice(11,16),ss=(j.daily.sunset[0]||"").slice(11,16);
+    $("weatherBox").innerHTML="🌡️ <b>"+Math.round(c.temperature_2m)+"°C</b> — "+esc(weatherInfo.label)+(c.is_day?" ☀️":" 🌙")+
+      "<br>💧 Humidity "+c.relative_humidity_2m+"% · 💨 Wind "+Math.round(c.wind_speed_10m)+" km/h"+
+      "<br>🌅 Sunrise "+sr+" · 🌇 Sunset "+ss;
+  }catch(e){$("weatherBox").textContent="Weather could not load (check internet).";}
+  applyBg();
+}
+$("cityBtn").onclick=async()=>{
+  const q=$("cityInput").value.trim();if(!q)return;
+  try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(q));
+    const j=await r.json();if(!j.results||!j.results.length){alert("City not found. Try another spelling.");return;}
+    const p=j.results[0];state.settings.city=p.name;state.settings.lat=p.latitude;state.settings.lon=p.longitude;
+    saveLocal();pushSettings();fetchWeather();
+  }catch(e){alert("City search failed. Check internet.");}
+};
+$("gpsBtn").onclick=()=>{
+  if(!navigator.geolocation){alert("GPS is not available in this browser.");return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    state.settings.lat=p.coords.latitude;state.settings.lon=p.coords.longitude;state.settings.city="My location";
+    saveLocal();pushSettings();fetchWeather();
+  },()=>alert("Location permission was denied."));
+};
+setInterval(fetchWeather,30*60*1000);
+
+/* ---------- Qur'an reminders ---------- */
+let rIdx=0,rTimer=null;
+function showReminder(){
+  const[title,quote,ref]=REMINDERS[rIdx];
+  $("rTitle").textContent=title;$("rQuote").textContent="“"+quote+"”";$("rRef").textContent="— "+ref;
+  $("rCount").textContent=(rIdx+1)+" / "+REMINDERS.length;
+}
+function rAuto(){clearInterval(rTimer);rTimer=setInterval(()=>{rIdx=(rIdx+1)%REMINDERS.length;showReminder();},12000);}
+$("rNext").onclick=()=>{rIdx=(rIdx+1)%REMINDERS.length;showReminder();rAuto();};
+$("rPrev").onclick=()=>{rIdx=(rIdx-1+REMINDERS.length)%REMINDERS.length;showReminder();rAuto();};
+showReminder();rAuto();
+
+/* ---------- Timer ---------- */
+let tMode="focus",tTotal=25*60,tLeft=25*60,tElapsed=0,tRunning=false,tInt=null,tStartedAt=null;
+const PRESETS={focus:[15,25,50,90],study:[],break:[5,10,15]};
+function fmt(s){s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return(h?h+":":"")+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0");}
+function drawTimer(){
+  const v=tMode==="study"?tElapsed:tLeft;
+  $("timerDisplay").textContent=fmt(v);
+  $("topTimer").textContent=tRunning||v>0&&tMode==="study"||tLeft<tTotal?(tMode==="focus"?"🎯 ":tMode==="study"?"📖 ":"☕ ")+fmt(v):"";
+  $("startPause").textContent=tRunning?"⏸ Pause":"▶ Start";
+  document.querySelectorAll("#modeBtns button").forEach(b=>b.classList.toggle("active",b.dataset.mode===tMode));
+  const pb=$("presetBtns");pb.innerHTML="";
+  PRESETS[tMode].forEach(m=>{const b=document.createElement("button");b.type="button";b.textContent=m+" min";
+    if(tTotal===m*60)b.classList.add("active");
+    b.onclick=()=>{stopInt();tTotal=tLeft=m*60;tElapsed=0;drawTimer();};pb.appendChild(b);});
+}
+function stopInt(){tRunning=false;clearInterval(tInt);tInt=null;}
+function beep(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();
+  o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=0.15;o.start();
+  setTimeout(()=>{o.frequency.value=1174;},250);setTimeout(()=>{o.stop();ctx.close();},700);}catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);}
+function logSession(minutes){
+  if(minutes<1)return;
+  const s={id:uid(),subject_id:$("timerSubject").value||null,kind:tMode,minutes:Math.round(minutes),started_at:(tStartedAt||new Date()).toISOString()};
+  state.sessions.unshift(s);saveLocal();renderStats();renderSubjects();
+  if(cloud())cloudOp(sb.from("sessions").insert(Object.assign({user_id:user.id},s)),"save session");
+}
+function finishTimer(save){
+  stopInt();
+  const mins=tMode==="study"?tElapsed/60:(tTotal-tLeft)/60;
+  if(save)logSession(mins);
+  tLeft=tTotal;tElapsed=0;tStartedAt=null;drawTimer();
+}
+$("modeBtns").addEventListener("click",e=>{const b=e.target.closest("button[data-mode]");if(!b)return;
+  stopInt();tMode=b.dataset.mode;tElapsed=0;
+  tTotal=tLeft=tMode==="break"?5*60:25*60;drawTimer();});
+$("startPause").onclick=()=>{
+  if(tRunning){stopInt();drawTimer();return;}
+  tRunning=true;if(!tStartedAt)tStartedAt=new Date();
+  tInt=setInterval(()=>{
+    if(tMode==="study"){tElapsed++;}
+    else{tLeft--;if(tLeft<=0){tLeft=0;beep();finishTimer(true);alert(tMode==="break"?"Break finished — back to study! 📚":"Focus session complete. Well done! 🎉");return;}}
+    drawTimer();
+  },1000);drawTimer();
+};
+$("resetTimer").onclick=()=>finishTimer(false);
+$("finishTimer").onclick=()=>finishTimer(true);
+
+/* ---------- Subjects / targets / stats ---------- */
+function todayMinutes(subjectId){
+  const t=todayStr();let sum=0;
+  for(const s of state.sessions){
+    if(s.kind==="break")continue;
+    if(subjectId&&s.subject_id!==subjectId)continue;
+    const d=new Date(s.started_at);
+    const ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if(ds===t)sum+=s.minutes;
+  }return sum;
+}
+function renderSubjects(){
+  const ul=$("subjectList");ul.innerHTML="";
+  if(!state.subjects.length)ul.innerHTML='<li class="small">No subjects yet — add your first one below. 📚</li>';
+  for(const s of state.subjects){
+    const done=todayMinutes(s.id),pct=s.daily_target_min?Math.min(100,Math.round(done/s.daily_target_min*100)):0;
+    const li=document.createElement("li");
+    li.innerHTML='<span class="dot" style="background:'+esc(s.color||"#f5b942")+'"></span><div class="grow"><b>'+esc(s.name)+'</b> <span class="small">'+done+" / "+s.daily_target_min+' min today ('+pct+'%)</span><div class="bar"><div style="width:'+pct+'%"></div></div></div>';
+    const del=document.createElement("button");del.type="button";del.className="del";del.textContent="✕";del.title="Delete subject";
+    del.onclick=()=>{state.subjects=state.subjects.filter(x=>x.id!==s.id);saveLocal();renderAll();
+      if(cloud())cloudOp(sb.from("subjects").delete().eq("id",s.id),"delete subject");};
+    li.appendChild(del);ul.appendChild(li);
+  }
+  const sel=$("timerSubject");const cur=sel.value;sel.innerHTML='<option value="">No subject</option>';
+  for(const s of state.subjects){const o=document.createElement("option");o.value=s.id;o.textContent=s.name;sel.appendChild(o);}
+  sel.value=cur;
+}
+$("addSubject").onclick=()=>{
+  const name=$("subName").value.trim();if(!name){alert("Write a subject name first.");return;}
+  const s={id:uid(),name:name,color:$("subColor").value,daily_target_min:Math.max(5,parseInt($("subTarget").value)||60)};
+  state.subjects.push(s);$("subName").value="";$("subTarget").value="";saveLocal();renderSubjects();
+  if(cloud())cloudOp(sb.from("subjects").insert(Object.assign({user_id:user.id},s)),"add subject");
+};
+function renderTargets(){
+  const t=todayStr();const list=state.targets.filter(x=>x.target_date===t);
+  const ul=$("targetList");ul.innerHTML="";
+  if(!list.length)ul.innerHTML='<li class="small">No targets for today yet — add one small target. 🎯</li>';
+  for(const tg of list){
+    const li=document.createElement("li");
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!tg.done;cb.style.width="20px";cb.style.height="20px";
+    cb.onchange=()=>{tg.done=cb.checked;saveLocal();renderTargets();
+      if(cloud())cloudOp(sb.from("targets").update({done:tg.done}).eq("id",tg.id),"update target");};
+    const span=document.createElement("span");span.className="grow"+(tg.done?" done-title":"");span.textContent=tg.title;
+    const del=document.createElement("button");del.type="button";del.className="del";del.textContent="✕";
+    del.onclick=()=>{state.targets=state.targets.filter(x=>x.id!==tg.id);saveLocal();renderTargets();
+      if(cloud())cloudOp(sb.from("targets").delete().eq("id",tg.id),"delete target");};
+    li.append(cb,span,del);ul.appendChild(li);
+  }
+  const done=list.filter(x=>x.done).length;
+  $("targetSummary").textContent=list.length?("Done "+done+" of "+list.length+" targets today ("+Math.round(done/list.length*100)+"%)"):"";
+}
+$("addTarget").onclick=()=>{
+  const title=$("targetTitle").value.trim();if(!title){alert("Write a target first.");return;}
+  const tg={id:uid(),title:title,target_date:todayStr(),done:false};
+  state.targets.push(tg);$("targetTitle").value="";saveLocal();renderTargets();
+  if(cloud())cloudOp(sb.from("targets").insert(Object.assign({user_id:user.id},tg)),"add target");
+};
+$("targetTitle").addEventListener("keydown",e=>{if(e.key==="Enter")$("addTarget").click();});
+$("subName").addEventListener("keydown",e=>{if(e.key==="Enter")$("addSubject").click();});
+function streak(){
+  const days=new Set();
+  for(const s of state.sessions){if(s.kind==="break")continue;const d=new Date(s.started_at);
+    days.add(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));}
+  let n=0;const d=new Date();
+  const key=()=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(!days.has(key()))d.setDate(d.getDate()-1);   // today not studied yet: streak can still count from yesterday
+  while(days.has(key())){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function renderStats(){
+  const mins=todayMinutes(null),goal=state.settings.goal||240;
+  $("stMinutes").textContent=mins;
+  $("stSessions").textContent=state.sessions.filter(s=>{const d=new Date(s.started_at);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===todayStr()&&s.kind!=="break";}).length;
+  $("stStreak").textContent=streak();
+  $("goalInput").value=goal;
+  const pct=Math.min(100,Math.round(mins/goal*100));
+  $("goalBar").style.width=pct+"%";$("goalPct").textContent=pct+"% of goal";
+}
+$("goalInput").addEventListener("change",()=>{
+  state.settings.goal=Math.max(10,parseInt($("goalInput").value)||240);
+  saveLocal();pushSettings();renderStats();
+});
+function renderAll(){renderSubjects();renderTargets();renderStats();}
+renderAll();drawTimer();applyBg();fetchWeather();
+</script>
+</body>
+</html>
