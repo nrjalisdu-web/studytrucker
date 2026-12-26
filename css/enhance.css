@@ -1,0 +1,71 @@
+/* পড়ার ফোকাস v2 — কার্জন হল আবহ, গ্লাসমরফিজম, পোমোডোরো */
+:root{--gold:#fbbf24;--teal:#2dd4bf;--rose:#fb7185}
+html,body{overflow-x:hidden;max-width:100vw}
+.card{
+  background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05)) !important;
+  border:1px solid rgba(255,255,255,.22) !important;
+  border-radius:24px !important;
+  box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25) !important;
+  backdrop-filter:blur(16px) saturate(1.3);
+  animation:cardIn .7s ease both;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.greet h1{
+  background:linear-gradient(92deg,#fff,#fde68a 45%,#5eead4);
+  -webkit-background-clip:text;background-clip:text;color:transparent !important;
+  text-shadow:none !important;
+}
+.quote{
+  background:rgba(15,23,42,.55);border:1px solid rgba(251,191,36,.35);
+  border-radius:18px;padding:12px 18px;backdrop-filter:blur(10px);
+}
+.ring-wrap{filter:drop-shadow(0 0 26px rgba(45,212,191,.35))}
+.ring-prog{stroke:url(#ringGrad);transition:stroke-dashoffset .5s linear}
+.chip{transition:all .2s}
+.chip[aria-pressed="true"]{box-shadow:0 8px 22px rgba(45,212,191,.4)}
+.btn.primary{background:linear-gradient(92deg,#0d9488,#0891b2) !important;box-shadow:0 12px 30px rgba(13,148,136,.45)}
+/* শিক্ষক-উক্তি কার্ড */
+.teacher-quote{
+  margin:14px auto;max-width:1100px;text-align:center;color:#fef9c3;
+  background:linear-gradient(120deg,rgba(146,64,14,.45),rgba(15,23,42,.55),rgba(13,84,74,.45));
+  border:1px solid rgba(251,191,36,.45);border-radius:20px;padding:16px 22px;
+  backdrop-filter:blur(12px);font-size:clamp(1rem,2.6vw,1.25rem);font-weight:700;line-height:1.8;
+}
+.teacher-quote small{display:block;color:#a7f3d0;font-weight:600;font-size:.85rem;margin-top:4px}
+.teacher-quote .tq-text{display:inline-block;animation:tqFade .8s ease}
+@keyframes tqFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* পোমোডোরো প্যানেল */
+.pomo{
+  margin-top:20px;padding:18px;border-radius:22px;text-align:center;
+  background:linear-gradient(160deg,rgba(220,38,38,.18),rgba(15,23,42,.5) 55%,rgba(13,148,136,.2));
+  border:1px solid rgba(251,113,133,.4);backdrop-filter:blur(12px);
+}
+.pomo h3{color:#fff;font-size:1.15rem;margin-bottom:4px}
+.pomo .pomo-sub{color:#cbd5e1;font-size:.9rem;margin-bottom:12px}
+.pomo-ring{position:relative;width:min(210px,58vw);aspect-ratio:1;margin:0 auto}
+.pomo-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pomo-track{fill:none;stroke:rgba(255,255,255,.15);stroke-width:11}
+.pomo-prog{fill:none;stroke:var(--rose);stroke-width:11;stroke-linecap:round;
+  stroke-dasharray:565.5;stroke-dashoffset:0;transition:stroke-dashoffset .5s linear;
+  filter:drop-shadow(0 0 10px rgba(251,113,133,.7))}
+.pomo.break .pomo-prog{stroke:var(--teal);filter:drop-shadow(0 0 10px rgba(45,212,191,.7))}
+.pomo-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.pomo-mode{font-weight:800;color:#fda4af}
+.pomo.break .pomo-mode{color:#5eead4}
+.pomo-time{font-size:2.6rem;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.pomo-dots{letter-spacing:6px;font-size:1.1rem;color:var(--gold);min-height:1.4em}
+.pomo-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.pomo-custom{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px;color:#e2e8f0;font-size:.92rem}
+.pomo-custom input{width:74px;padding:8px;border-radius:10px;border:1px solid rgba(255,255,255,.35);
+  background:rgba(15,23,42,.6);color:#fff;text-align:center}
+.pomo-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.pomo-stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  border-radius:14px;padding:8px 16px;color:#fff;min-width:118px}
+.pomo-stat b{display:block;font-size:1.15rem;color:#fde68a}
+.pomo-stat span{font-size:.8rem;color:#cbd5e1}
+@media(max-width:760px){
+  .pomo-time{font-size:2.1rem}
+  .pomo-controls .btn{min-height:48px;flex:1}
+  .teacher-quote{margin:10px 4px;padding:13px 14px}
+}
+@media(prefers-reduced-motion:reduce){.card,.teacher-quote .tq-text{animation:none}}
