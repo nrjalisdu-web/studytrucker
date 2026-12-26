@@ -1,0 +1,41 @@
+/* ===== v3: এক-স্ক্রিন ড্যাশবোর্ড (ল্যাপটপ) + স্থায়ী নেভিগেশন ===== */
+.nav-bar{position:sticky;top:10px;z-index:60;display:flex;gap:10px;align-items:center;
+  padding:9px 14px;margin-bottom:12px;border-radius:18px;
+  background:rgba(10,22,18,.72);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.nav-bar .brand{font-weight:800;color:#fde68a;margin-right:auto;font-size:1.05rem}
+.nav-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:99px;
+  background:rgba(255,255,255,.1);color:#fff;text-decoration:none;font-weight:700;
+  border:1px solid rgba(255,255,255,.22);cursor:pointer;font-size:.95rem;min-height:44px}
+.nav-btn:hover{background:rgba(255,255,255,.22)}
+.nav-btn.primary{background:linear-gradient(92deg,#0e6e5c,#14957c);border-color:transparent}
+.vocab-open-btn{display:inline-flex;margin-top:10px;padding:11px 20px;border-radius:99px;
+  background:linear-gradient(92deg,#b45309,#f59e0b);color:#fff;font-weight:800;
+  text-decoration:none;box-shadow:0 10px 26px rgba(245,158,11,.4)}
+
+/* ল্যাপটপ: এক স্ক্রিনেই সব, পেজ স্ক্রল নয় — কলাম ভেতরে স্ক্রল */
+@media (min-width:1100px){
+  html,body{height:100%;overflow:hidden}
+  .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;
+    max-width:1560px;padding:12px 18px 14px;overflow:hidden}
+  .topbar{flex:0 0 auto;margin-bottom:6px}
+  .topbar h1{font-size:1.5rem}
+  .quote,.teacher-quote{flex:0 0 auto;margin:4px 0;padding:7px 14px;font-size:.92rem}
+  .grid-main{flex:1 1 auto;min-height:0;display:grid;
+    grid-template-columns:minmax(400px,5fr) 7fr;gap:16px;align-items:stretch}
+  .timer-card{overflow-y:auto;min-height:0;padding:16px 20px;scrollbar-width:thin}
+  .col-stack{overflow-y:auto;min-height:0;padding-right:2px;scrollbar-width:thin}
+  /* টাইমার ছোট ও কমপ্যাক্ট */
+  .clock{font-size:2rem}
+  .ring-wrap{width:196px;height:196px;margin:2px auto}
+  .big-time{font-size:2.5rem}
+  .pomo-ring{width:150px;height:150px}
+  .pomo-time{font-size:1.7rem}
+  .chip-row{margin:6px 0}
+  .stats,.goal-row{margin-top:10px}
+}
+@media (max-width:1099px){
+  .nav-bar{top:6px;flex-wrap:wrap}
+  .nav-bar .brand{width:100%;margin:0}
+  .nav-btn{flex:1;justify-content:center}
+}

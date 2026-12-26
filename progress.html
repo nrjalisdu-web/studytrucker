@@ -1,0 +1,53 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>প্রোগ্রেস — পড়ার ফোকাস</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/account.css"></head><body><nav class="nav-bar"><span class="brand">🎓 পড়ার ফোকাস</span>
+<a class="nav-btn" href="index.html">🏠 হোম</a>
+<button class="nav-btn" type="button" onclick="history.back()">⬅️ পেছনে</button>
+<a class="nav-btn" href="index.html">⏱️ টাইমার</a>
+<a class="nav-btn" href="vocabulary.html">📚 ভোকাবুলারি</a>
+<a class="nav-btn" href="progress.html">📊 প্রোগ্রেস</a>
+<a class="nav-btn" href="profile.html">👤 প্রোফাইল</a>
+<a class="nav-btn primary" href="login.html">🔐 লগইন</a></nav>
+<div class="wrap"><div class="glass rise">
+<h1 style="margin-top:0">📊 আমার পড়ার প্রোগ্রেস</h1>
+<div class="stats">
+<div class="stat"><b id="stTotal">০</b>মোট (ঘণ্টা)</div>
+<div class="stat"><b id="stWeek">০</b>এই সপ্তাহে (ঘণ্টা)</div>
+<div class="stat"><b id="stMonth">০</b>এই মাসে (ঘণ্টা)</div>
+<div class="stat"><b id="stBest">০</b>সেরা দিন (মিনিট)</div>
+</div>
+<h3>শেষ ১৪ দিনের পড়া (মিনিট)</h3>
+<div class="chart" id="chart"></div>
+<p class="note" id="prNote"></p>
+</div></div>
+<script src="js/auth.js"></script>
+<script>
+var $=function(id){return document.getElementById(id);};
+PF.getDays().then(function(days){
+ var keys=Object.keys(days),total=0,best=0,week=0,month=0;
+ var now=new Date(),mk=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ keys.forEach(function(k){total+=days[k];best=Math.max(best,days[k]);
+  if(k.indexOf(mk)===0)month+=days[k];
+  if((now-new Date(k+"T00:00:00"))<7*864e5)week+=days[k];});
+ $("stTotal").textContent=PF.bn((total/60).toFixed(1));
+ $("stWeek").textContent=PF.bn((week/60).toFixed(1));
+ $("stMonth").textContent=PF.bn((month/60).toFixed(1));
+ $("stBest").textContent=PF.bn(Math.round(best));
+ var chart=$("chart"),max=1,cols=[];
+ for(var i=13;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);
+  var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  var v=days[key]||0;max=Math.max(max,v);cols.push({d:d,v:v});}
+ cols.forEach(function(c){
+  var col=document.createElement("div");col.className="bar-col";
+  col.innerHTML='<span class="val">'+(c.v?PF.bn(Math.round(c.v)):"")+'</span>'+
+   '<div class="bar" style="height:'+Math.max(2,c.v/max*150)+'px"></div>'+
+   '<small>'+PF.bn(c.d.getDate())+"/"+PF.bn(c.d.getMonth()+1)+'</small>';
+  chart.appendChild(col);});
+ var s=PF.session();
+ $("prNote").textContent=!s?"লগইন করলে তোমার হিসাব অ্যাকাউন্টে জমা থাকবে।"
+  :s.mode==="server"?"☁️ তোমার ডেটা Vercel সার্ভারে সেভ হচ্ছে — যেকোনো ডিভাইস থেকে লগইন করলেই পাবে।"
+  :"📱 এখন ডেটা এই ব্রাউজারেই সেভ হচ্ছে। স্থায়ী সেভের জন্য Vercel-এ KV যোগ করো (README দেখো)।";
+});
+</script></body></html>

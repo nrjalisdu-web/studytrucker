@@ -1,0 +1,72 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>লগইন — পড়ার ফোকাস</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/account.css"></head><body><nav class="nav-bar"><span class="brand">🎓 পড়ার ফোকাস</span>
+<a class="nav-btn" href="index.html">🏠 হোম</a>
+<button class="nav-btn" type="button" onclick="history.back()">⬅️ পেছনে</button>
+<a class="nav-btn" href="index.html">⏱️ টাইমার</a>
+<a class="nav-btn" href="vocabulary.html">📚 ভোকাবুলারি</a>
+<a class="nav-btn" href="progress.html">📊 প্রোগ্রেস</a>
+<a class="nav-btn" href="profile.html">👤 প্রোফাইল</a>
+<a class="nav-btn primary" href="login.html">🔐 লগইন</a></nav>
+<div class="auth-wrap"><div class="glass auth-card rise">
+<div class="logo">🎓</div>
+<h1>পড়ার ফোকাস</h1>
+<p class="sub">কার্জন হলের ছায়ায়, স্বপ্নের পথে — প্রতিদিনের পড়া হিসাব রাখো</p>
+<div class="tabs">
+<button id="tabLogin" class="on" type="button">🔐 লগইন</button>
+<button id="tabSignup" type="button">✨ নতুন অ্যাকাউন্ট</button>
+</div>
+<div class="msg" id="msg"></div>
+<form id="authForm">
+<div class="field" id="nameField" hidden><label>তোমার নাম</label>
+<input id="name" placeholder="যেমন: জি এম নাইমুর রহমান" autocomplete="name"></div>
+<div class="field"><label>ইউজারনেম</label>
+<input id="username" placeholder="ইংরেজি অক্ষরে, যেমন: naimur15" autocomplete="username" required></div>
+<div class="field"><label>পাসওয়ার্ড</label>
+<input id="password" type="password" placeholder="কমপক্ষে ৪ অক্ষর" autocomplete="current-password" required>
+<button class="eye" type="button" id="eye" aria-label="পাসওয়ার্ড দেখাও">👁️</button></div>
+<div class="field" id="goalField" hidden><label>তোমার লক্ষ্য</label>
+<input id="goal" placeholder="যেমন: প্রাথমিক বিদ্যালয়ের শিক্ষক হওয়া"></div>
+<button class="big-btn" id="submitBtn" type="submit">লগইন করো →</button>
+</form>
+<p class="note" id="modeNote">অ্যাকাউন্ট খুললে প্রতিদিনের পড়ার হিসাব তোমার প্রোফাইলে জমা থাকবে।</p>
+</div></div>
+<script src="js/auth.js"></script>
+<script>
+var mode="login";
+var $=function(id){return document.getElementById(id);};
+function setMode(m){mode=m;
+ $("tabLogin").classList.toggle("on",m==="login");
+ $("tabSignup").classList.toggle("on",m==="signup");
+ $("nameField").hidden=m!=="signup";$("goalField").hidden=m!=="signup";
+ $("submitBtn").textContent=m==="login"?"লগইন করো →":"✨ অ্যাকাউন্ট খুলো";
+ $("password").autocomplete=m==="login"?"current-password":"new-password";
+ showMsg("");}
+function showMsg(text,ok){var el=$("msg");el.textContent=text;
+ el.className="msg"+(text?(ok?" ok":" err"):"");}
+$("tabLogin").onclick=function(){setMode("login");};
+$("tabSignup").onclick=function(){setMode("signup");};
+if(location.hash==="#signup")setMode("signup");
+$("eye").onclick=function(){var p=$("password");
+ p.type=p.type==="password"?"text":"password";
+ $("eye").textContent=p.type==="password"?"👁️":"🙈";};
+$("authForm").onsubmit=async function(e){e.preventDefault();
+ var u=$("username").value.trim(),p=$("password").value;
+ if(!/^[a-zA-Z0-9_.-]{3,30}$/.test(u))return showMsg("⚠️ ইউজারনেম ৩-৩০ অক্ষর হতে হবে, শুধু ইংরেজি অক্ষর, সংখ্যা, ডট বা আন্ডারস্কোর।");
+ if(p.length<4)return showMsg("⚠️ পাসওয়ার্ড কমপক্ষে ৪ অক্ষর দাও।");
+ $("submitBtn").disabled=true;$("submitBtn").textContent="⏳ একটু অপেক্ষা…";
+ try{
+  var r=mode==="login"?await PF.login(u,p)
+    :await PF.signup(u,p,$("name").value.trim(),$("goal").value.trim());
+  showMsg(r.mode==="server"?"✅ হয়ে গেছে! তোমার হিসাব সার্ভারে সেভ থাকবে।"
+    :"✅ হয়ে গেছে! (এখন হিসাব এই ব্রাউজারেই থাকবে — Vercel-এ KV যোগ করলে স্থায়ীভাবে সার্ভারে সেভ হবে।)",true);
+  setTimeout(function(){location.href="profile.html";},1100);
+ }catch(err){showMsg("⚠️ "+err.message);
+  $("submitBtn").disabled=false;
+  $("submitBtn").textContent=mode==="login"?"লগইন করো →":"✨ অ্যাকাউন্ট খুলো";}
+};
+var s=PF.session();
+if(s)$("modeNote").textContent="তুমি ইতিমধ্যে "+(s.name||s.username)+" হিসেবে লগইন আছো। অন্য অ্যাকাউন্টে ঢুকতে চাইলে আবার লগইন করো।";
+</script></body></html>

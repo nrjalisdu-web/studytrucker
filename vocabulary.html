@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ভোকাবুলারি খাতা — পড়ার ফোকাস</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230e6e5c'/><text x='50' y='68' font-size='50' text-anchor='middle'>📚</text></svg>">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/vocab.css">
+</head>
+<body>
+<div class="wrap vocab-wrap">
+  <nav class="nav-bar" aria-label="নেভিগেশন">
+    <span class="brand">📚 ভোকাবুলারি খাতা</span>
+    <a class="nav-btn" href="index.html">🏠 হোম</a>
+    <button class="nav-btn" type="button" onclick="history.back()">⬅️ পেছনে</button>
+    <a class="nav-btn primary" href="index.html">⏱️ টাইমার</a>
+  <a class="nav-btn" href="progress.html">📊 প্রোগ্রেস</a>
+        <a class="nav-btn" href="profile.html">👤 প্রোফাইল</a>
+        <a class="nav-btn" href="login.html">🔐 লগইন</a>
+      </nav>
+
+  <header class="vocab-head">
+    <h1>কঠিন শব্দের খাতা</h1>
+    <p>প্রতিদিনের কঠিন ইংরেজি শব্দ এখানে সাজিয়ে রাখো — ফ্ল্যাশকার্ডে উল্টে উল্টে মুখস্থ করো। প্রাইমারি শিক্ষক নিয়োগ পরীক্ষার উপযোগী কিছু শব্দ আগে থেকেই দেওয়া আছে।</p>
+    <div class="vocab-stats" id="vocabStats"></div>
+  </header>
+
+  <section class="card vocab-add">
+    <h2 id="formTitle">➕ নতুন শব্দ যোগ করো</h2>
+    <form id="vocabForm">
+      <input id="fWord" type="text" placeholder="শব্দ (English) — যেমন: Diligent" autocomplete="off" required>
+      <input id="fMean" type="text" placeholder="বাংলা অর্থ — যেমন: পরিশ্রমী" autocomplete="off" required>
+      <input id="fExample" type="text" placeholder="উদাহরণ বাক্য (ঐচ্ছিক)" autocomplete="off">
+      <select id="fCategory">
+        <option>সাধারণ</option><option>শিক্ষা</option><option>প্রশাসন</option>
+        <option>বিজ্ঞান</option><option>সাহিত্য</option><option>পরীক্ষা</option>
+      </select>
+      <button class="btn primary" type="submit" id="submitBtn">যোগ করো</button>
+      <button class="btn" type="button" id="cancelEditBtn" hidden>বাতিল</button>
+    </form>
+  </section>
+
+  <section class="card vocab-tools">
+    <input id="searchBox" type="search" placeholder="🔍 শব্দ বা অর্থ খুঁজো…">
+    <div class="filter-row" id="filterRow">
+      <button type="button" class="chip active" data-filter="all">সব</button>
+      <button type="button" class="chip" data-filter="unknown">অজানা</button>
+      <button type="button" class="chip" data-filter="known">জানা</button>
+    </div>
+    <button type="button" class="btn primary" id="flashBtn">🃏 ফ্ল্যাশকার্ড মোড</button>
+    <button type="button" class="btn" id="exportBtn">⬇️ ব্যাকআপ নামাও</button>
+    <label class="btn file-btn">⬆️ ব্যাকআপ তোলো<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+  </section>
+
+  <main id="wordGrid" class="word-grid" aria-live="polite"></main>
+  <p id="emptyNote" class="empty-note" hidden>এখানে কোনো শব্দ নেই। উপরে নতুন শব্দ যোগ করো।</p>
+</div>
+
+<div id="flashOverlay" class="flash-overlay" hidden>
+  <button class="flash-close" id="flashClose" type="button" aria-label="বন্ধ করো">✕</button>
+  <div class="flash-card" id="flashCard" role="button" tabindex="0" aria-label="কার্ড উল্টাও">
+    <div class="flash-inner">
+      <div class="flash-face flash-front">
+        <small id="flashProgress"></small>
+        <div class="flash-word" id="flashWord"></div>
+        <p>কার্ডে চাপ দিলে অর্থ দেখাবে</p>
+      </div>
+      <div class="flash-face flash-back">
+        <div class="flash-mean" id="flashMean"></div>
+        <p id="flashExample"></p>
+      </div>
+    </div>
+  </div>
+  <div class="flash-actions">
+    <button class="btn" id="flashUnknown" type="button">❌ এখনো জানি না</button>
+    <button class="btn primary" id="flashKnown" type="button">✅ জানি</button>
+    <button class="btn" id="flashNext" type="button">পরেরটা ➡️</button>
+  </div>
+</div>
+
+<script src="js/vocab.js"></script>
+</body>
+</html>

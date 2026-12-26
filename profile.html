@@ -1,0 +1,61 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>প্রোফাইল — পড়ার ফোকাস</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/account.css"></head><body><nav class="nav-bar"><span class="brand">🎓 পড়ার ফোকাস</span>
+<a class="nav-btn" href="index.html">🏠 হোম</a>
+<button class="nav-btn" type="button" onclick="history.back()">⬅️ পেছনে</button>
+<a class="nav-btn" href="index.html">⏱️ টাইমার</a>
+<a class="nav-btn" href="vocabulary.html">📚 ভোকাবুলারি</a>
+<a class="nav-btn" href="progress.html">📊 প্রোগ্রেস</a>
+<a class="nav-btn" href="profile.html">👤 প্রোফাইল</a>
+<a class="nav-btn primary" href="login.html">🔐 লগইন</a></nav>
+<div class="wrap"><div class="glass rise" style="text-align:center">
+<div class="avatar" id="avatar">?</div>
+<h1 id="pName" style="margin:0">অতিথি</h1>
+<p id="pUser" style="color:#cfe5da;margin:4px 0"></p>
+<p id="pGoal" style="font-size:17px"></p>
+<div class="stats">
+<div class="stat"><b id="stTotal">০</b>মোট পড়া (ঘণ্টা)</div>
+<div class="stat"><b id="stToday">০</b>আজকের পড়া (মিনিট)</div>
+<div class="stat"><b id="stStreak">০</b>দিনের স্ট্রিক 🔥</div>
+<div class="stat"><b id="stDays">০</b>মোট পড়ার দিন</div>
+</div>
+<div id="editBox" style="max-width:440px;margin:0 auto;text-align:left">
+<div class="field"><label>নাম</label><input id="inName"></div>
+<div class="field"><label>লক্ষ্য</label><input id="inGoal" placeholder="তোমার স্বপ্নটা লেখো"></div>
+<button class="big-btn" id="saveBtn" type="button">💾 প্রোফাইল সেভ করো</button>
+<button class="big-btn" id="logoutBtn" type="button" style="margin-top:10px;background:linear-gradient(92deg,#991b1b,#dc2626)">🚪 লগআউট</button>
+</div>
+<p class="note" id="pNote"></p>
+</div></div>
+<script src="js/auth.js"></script>
+<script>
+var $=function(id){return document.getElementById(id);};
+var s=PF.session();
+if(!s){location.href="login.html";}
+else{
+ $("avatar").textContent=(s.name||s.username).trim().charAt(0);
+ $("pName").textContent=s.name||s.username;
+ $("pUser").textContent="@"+s.username+(s.mode==="server"?" • ☁️ সার্ভারে সেভ হয়":" • 📱 এই ব্রাউজারে সেভ হয়");
+ $("pGoal").textContent=s.goal?"🎯 "+s.goal:"";
+ $("inName").value=s.name||"";$("inGoal").value=s.goal||"";
+ if(s.mode!=="server")$("pNote").textContent="স্থায়ীভাবে সার্ভারে সেভ করতে Vercel প্রজেক্টে Storage থেকে KV/Upstash যোগ করে আবার deploy করো।";
+ PF.getDays().then(function(days){
+  var total=0,keys=Object.keys(days);
+  keys.forEach(function(k){total+=days[k];});
+  $("stTotal").textContent=PF.bn((total/60).toFixed(1));
+  $("stToday").textContent=PF.bn(Math.round(days[PF.today()]||0));
+  $("stDays").textContent=PF.bn(keys.filter(function(k){return days[k]>0;}).length);
+  var streak=0,d=new Date();
+  if(!days[PF.today()])d.setDate(d.getDate()-1);
+  while(true){var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+   if(days[key]>0){streak++;d.setDate(d.getDate()-1);}else break;}
+  $("stStreak").textContent=PF.bn(streak);
+ });
+ $("saveBtn").onclick=async function(){
+  await PF.saveProfile($("inName").value.trim(),$("inGoal").value.trim());
+  location.reload();};
+ $("logoutBtn").onclick=function(){PF.logout();location.href="login.html";};
+}
+</script></body></html>

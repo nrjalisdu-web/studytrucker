@@ -23,9 +23,20 @@
     
   <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/enhance.css">
+    <link rel="stylesheet" href="css/dashboard.css">
 </head>
   <body>
     <div class="wrap">
+      <nav class="nav-bar hide-in-focus" aria-label="নেভিগেশন">
+        <span class="brand">🎓 পড়ার ফোকাস</span>
+        <a class="nav-btn" href="index.html">🏠 হোম</a>
+        <button class="nav-btn" type="button" onclick="history.back()">⬅️ পেছনে</button>
+        <a class="nav-btn primary" href="vocabulary.html">📚 ভোকাবুলারি খাতা</a>
+      <a class="nav-btn" href="progress.html">📊 প্রোগ্রেস</a>
+        <a class="nav-btn" href="profile.html">👤 প্রোফাইল</a>
+        <a class="nav-btn" href="login.html">🔐 লগইন</a>
+      </nav>
       <header class="topbar hide-in-focus">
         <div class="greet">
           <h1 id="greeting">শুভ সকাল</h1>
@@ -46,6 +57,11 @@
         <span id="quoteText"></span>
       </p>
 
+      <div class="teacher-quote hide-in-focus">
+        <span id="teacherQuoteText"></span>
+        <small>🎓 ভবিষ্যৎ প্রাথমিক শিক্ষকের জন্য — কার্জন হলের ছায়া থেকে</small>
+      </div>
+
       <div class="grid-main">
         <!-- ======== clock + timer ======== -->
         <section class="card timer-card" aria-label="ঘড়ি ও ফোকাস টাইমার">
@@ -60,6 +76,9 @@
           <div class="timer-zone">
             <div class="ring-wrap" role="timer" aria-label="টাইমার">
               <svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#2dd4bf"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#fbbf24"/>
+                </linearGradient></defs>
                 <circle class="ring-track" cx="100" cy="100" r="90"></circle>
                 <circle class="ring-prog" id="ringProg" cx="100" cy="100" r="90"></circle>
               </svg>
@@ -108,6 +127,36 @@
             </div>
           </div>
 
+          <div class="pomo hide-in-focus" id="pomoPanel" aria-label="পোমোডোরো মোড">
+            <h3>🍅 পোমোডোরো মোড</h3>
+            <p class="pomo-sub" id="pomoNote">২৫ মিনিট পড়া, ৫ মিনিট বিরতি — এই ছন্দেই এগিয়ে যাও।</p>
+            <div class="pomo-ring">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="pomo-track" cx="100" cy="100" r="90"></circle>
+                <circle class="pomo-prog" id="pomoProg" cx="100" cy="100" r="90"></circle>
+              </svg>
+              <div class="pomo-center">
+                <div class="pomo-mode" id="pomoMode">🍅 ফোকাস</div>
+                <div class="pomo-time" id="pomoTime">২৫:০০</div>
+                <div class="pomo-dots" id="pomoDots">○○○○</div>
+              </div>
+            </div>
+            <div class="pomo-controls">
+              <button type="button" class="btn primary" id="pomoStartBtn">▶ শুরু করো</button>
+              <button type="button" class="btn" id="pomoSkipBtn">⏭ পরের ধাপ</button>
+              <button type="button" class="btn" id="pomoResetBtn">↺ আবার সাজাও</button>
+            </div>
+            <div class="pomo-custom">
+              <label>পড়া <input type="number" id="pomoFocusMin" min="1" max="180" value="25" inputmode="numeric"> মিনিট</label>
+              <label>বিরতি <input type="number" id="pomoBreakMin" min="1" max="60" value="5" inputmode="numeric"> মিনিট</label>
+              <button type="button" class="btn" id="pomoApplyBtn">বসাও</button>
+            </div>
+            <div class="pomo-stats">
+              <div class="pomo-stat"><b id="pomoSessions">০টি</b><span>আজকের পোমোডোরো সেশন</span></div>
+              <div class="pomo-stat"><b id="pomoToday">০ মিনিট</b><span>আজকের মোট ফোকাস</span></div>
+            </div>
+          </div>
+
           <div class="stats hide-in-focus">
             <div class="stat"><div class="num" id="statTotal">০ মিনিট</div><div class="lbl">আজকের মোট পড়া</div></div>
             <div class="stat"><div class="num" id="statSessions">০</div><div class="lbl">শেষ করা সেশন</div></div>
@@ -135,6 +184,7 @@
         <div class="col-stack hide-in-focus">
           <section class="card vocab-card" aria-label="আজকের কঠিন শব্দ">
             <h2>আজকের কঠিন শব্দ</h2>
+            <a class="vocab-open-btn" href="vocabulary.html">📚 পুরো ভোকাবুলারি খাতা খোলো — ফ্ল্যাশকার্ডসহ</a>
             <p class="sub">সকালে পড়া কঠিন শব্দগুলো এখানে লিখে রাখো — সারাদিন চোখের সামনে থাকবে, নজর বুলালেই মুখস্থ হয়ে যাবে।</p>
 
             <div class="spotlight" id="spotlight" aria-live="polite">
@@ -359,5 +409,7 @@
 
     
   <script src="js/app.js"></script>
-</body>
+    <script src="js/auth.js"></script>
+<script src="js/pomodoro.js"></script>
+  </body>
 </html>
